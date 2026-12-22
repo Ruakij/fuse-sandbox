@@ -43,6 +43,12 @@ for a mount tied to one process, such as a systemd unit.
 ## Requirements
 
 - Linux 5.12 or newer (`mount_setattr`), run as root.
+- In a container, a security profile that allows building the sandbox. Docker's
+  defaults do not, even with `--cap-add SYS_ADMIN`: its AppArmor profile denies
+  the mounts and its seccomp profile refuses `pivot_root`. A privileged
+  container has neither restriction. Short of that, run with
+  `--security-opt apparmor=unconfined` and a seccomp profile that also allows
+  `pivot_root`.
 - The host side of the target must be on a shared mount, e.g. `mount
   --make-rshared`, as kubelet's pods directory is.
 - The daemon binary is bound at its path, alone: it must be static, or have its
