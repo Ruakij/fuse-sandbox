@@ -353,6 +353,28 @@ func TestPrivileges(t *testing.T) {
 	}
 }
 
+// The mountpoints of the new root have to be traversable for whatever uid the
+// daemon acts as, and the daemon keeps the umask it was started with.
+func TestUmaskOfTheCallerDoesNotCloseTheRoot(t *testing.T) {
+	const umask = 0o077
+	old := unix.Umask(umask)
+	t.Cleanup(func() { unix.Umask(old) })
+	e := newEnv(t)
+	pid := e.daemon(t, "-bind", e.data+":/a/b/data")
+	for _, dir := range []string{"/a", "/a/b"} {
+		fi, err := os.Stat(fmt.Sprintf("/proc/%d/root%s", pid, dir))
+		must(t, err)
+		if got := fi.Mode().Perm(); got != 0o755 {
+			t.Errorf("%s in the sandbox has mode %o, want 755", dir, got)
+		}
+	}
+	b, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
+	must(t, err)
+	if want := fmt.Sprintf("Umask:\t%04o\n", umask); !strings.Contains(string(b), want) {
+		t.Errorf("daemon status lacks %q", want)
+	}
+}
+
 func TestUnmountingTheTargetStopsTheSandbox(t *testing.T) {
 	e := newEnv(t)
 	exited := e.start(t)

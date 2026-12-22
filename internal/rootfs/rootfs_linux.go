@@ -133,6 +133,9 @@ func newFS(fstype string, opts map[string]string, attr int) (int, error) {
 // attached. Stacking needs no existing directory, which a read-only scratch
 // image may not have.
 func enterNewRoot(mounts []attach, procSelf []string) error {
+	// The mountpoints have to be traversable for every uid the daemon acts as,
+	// whatever the umask of the caller, which the daemon gets back.
+	defer unix.Umask(unix.Umask(0))
 	root, err := newFS("tmpfs", map[string]string{"mode": "0755"}, unix.MOUNT_ATTR_NOSUID|unix.MOUNT_ATTR_NODEV)
 	if err != nil {
 		return err
