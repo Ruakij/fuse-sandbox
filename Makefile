@@ -1,5 +1,8 @@
 VERSION ?= dev
-LDFLAGS = -s -w -X main.version=$(VERSION)
+# Exported and read by the recipes from the environment: as part of a command, a
+# tag name would run what it holds.
+export VERSION
+LDFLAGS = -s -w -X main.version=$$VERSION
 # Everything x/sys covers for the new mount API; the binary is static, so any of
 # these runs on any distro with a 5.12+ kernel.
 ARCHES ?= amd64 arm64 arm 386 riscv64 ppc64le s390x
