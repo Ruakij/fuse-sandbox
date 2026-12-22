@@ -38,7 +38,8 @@ func Command(cfg *Config) (*exec.Cmd, error) {
 
 // Run runs the sandbox in the foreground with the caller's stdio, forwarding
 // SIGTERM, SIGINT and SIGHUP and killing it if the caller dies. It returns the
-// daemon's exit code, or 128 plus the signal that ended it.
+// daemon's exit code, or 128 plus the signal that ended it. As PID 1 the daemon
+// gets a forwarded signal only if it has a handler for it.
 func Run(cfg *Config) (int, error) {
 	cmd, err := Command(cfg)
 	if err != nil {

@@ -138,6 +138,10 @@ It forwards `SIGTERM`, `SIGINT` and `SIGHUP` to the daemon, takes the daemon dow
 with it if killed, and exits with the daemon's exit code, or 128 plus the signal
 that ended it.
 
+The daemon is PID 1 of its PID namespace, so a forwarded signal reaches it only
+if it has a handler for it: one without a `SIGTERM` handler keeps running.
+Unmounting the target on the host, or `SIGKILL` to fuse-sandbox, ends it.
+
 ## As a library
 
 ```go
